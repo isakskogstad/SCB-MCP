@@ -7,11 +7,5 @@
     "url": "https://github.com/isakskogstad/SCB-MCP",
     "source": "github",
     "id": "1102160066"
-  },
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://scb-mcp.onrender.com/mcp"
-    }
-  ]
+  }
 }

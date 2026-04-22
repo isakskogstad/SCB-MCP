@@ -1,18 +1,16 @@
 <img width="640" height="320" alt="MCP SERVER" src="https://github.com/user-attachments/assets/8183270f-cc19-4513-a26b-c8c18e60f1d8" />
 
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-Published-brightgreen)](https://registry.modelcontextprotocol.io/servers/io.github.isakskogstad/scb-mcp)
-[![Server Status](https://img.shields.io/website?url=https://scb-mcp.onrender.com%2Fhealth&label=Server%20Status&up_message=online&down_message=offline)](https://riksdag-regering-ai.onrender.com/health)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26-green)](https://modelcontextprotocol.io/)
 
 # 📊 SCB MCP Server
-
 
 SCB MCP är server som LLM:s och AI-chatbotar kan använda för att söka, hitta och hämta officiell data och statistik från Statistikbyrån (SCB). Det omfattar 1 200+ statistiktabeller med data om befolkning & demografi, ekonomi & finans, miljö, arbetsmarknad, utbildning och transport. Perfekt för att bygga interaktiva instrumentpaneler, forskningsverktyg och utbildningsapplikationer.
 
 ---
 
-
 ## Översikt
+
 <details>
 <summary><strong>🇬🇧 Overview </strong></summary>
 
@@ -40,194 +38,68 @@ SCB MCP-servern ger sömlös integrering med Statistikbyråns (SCB) PxWebAPI 2.0
 <details>
 <summary><strong>🇬🇧 Key features (English)</strong></summary>
 
-| Feature | Description |
-|---------|-------------|
-| **Comprehensive Access** | 1,200+ tables, 312+ regions, 75+ years of historical data |
-| **Smart Querying** | Natural language search, region code resolution ("Lerum" → 1441), TOP() & wildcard support |
-| **Fuzzy Matching** | "Goteborg" matches "Göteborg", "Malmo" matches "Malmö" |
-| **Developer-Friendly** | Full documentation, clear errors with suggestions, selection validation, metadata in responses |
-| **Production-Ready** | Rate limiting (30 req/10s), consistent behavior, proper data types, language support (SV/EN) |
-| **Swedish by Default** | All tools use Swedish (sv) as default for best search results |
-| **Real-Time Data** | Monthly/quarterly updates, population data to November 2025 |
+| Feature                  | Description                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| **Comprehensive Access** | 1,200+ tables, 312+ regions, 75+ years of historical data                                      |
+| **Smart Querying**       | Natural language search, region code resolution ("Lerum" → 1441), TOP() & wildcard support     |
+| **Fuzzy Matching**       | "Goteborg" matches "Göteborg", "Malmo" matches "Malmö"                                         |
+| **Developer-Friendly**   | Full documentation, clear errors with suggestions, selection validation, metadata in responses |
+| **Production-Ready**     | Rate limiting (30 req/10s), consistent behavior, proper data types, language support (SV/EN)   |
+| **Swedish by Default**   | All tools use Swedish (sv) as default for best search results                                  |
+| **Real-Time Data**       | Monthly/quarterly updates, population data to November 2025                                    |
 
 </details>
 
 ## Huvudfunktioner
 
-| Funktion | Beskrivning |
-|----------|-------------|
-| **Omfattande åtkomst** | 1 200+ tabeller, 312+ regioner, 75+ års historiska data |
-| **Smart sökning** | Naturspråkig sökning, regionkodupplösning ("Lerum" → 1441), TOP() & wildcard-stöd |
-| **Fuzzy matching** | "Goteborg" matchar "Göteborg", "Malmo" matchar "Malmö" |
-| **Utvecklarvänlig** | Fullständig dokumentation, tydliga felmeddelanden, valideringsmöjligheter, metadata i svaren |
-| **Produktionsklar** | Rate limiting (30 req/10s), konsekvent beteende, rätt datatyper, språkstöd (SV/EN) |
-| **Svenska som standard** | Alla verktyg använder svenska (sv) som default för bästa sökresultat |
-| **Aktuell data** | Månatliga/kvartalsvisa uppdateringar, befolkningsdata till november 2025 |
+| Funktion                 | Beskrivning                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| **Omfattande åtkomst**   | 1 200+ tabeller, 312+ regioner, 75+ års historiska data                                      |
+| **Smart sökning**        | Naturspråkig sökning, regionkodupplösning ("Lerum" → 1441), TOP() & wildcard-stöd            |
+| **Fuzzy matching**       | "Goteborg" matchar "Göteborg", "Malmo" matchar "Malmö"                                       |
+| **Utvecklarvänlig**      | Fullständig dokumentation, tydliga felmeddelanden, valideringsmöjligheter, metadata i svaren |
+| **Produktionsklar**      | Rate limiting (30 req/10s), konsekvent beteende, rätt datatyper, språkstöd (SV/EN)           |
+| **Svenska som standard** | Alla verktyg använder svenska (sv) som default för bästa sökresultat                         |
+| **Aktuell data**         | Månatliga/kvartalsvisa uppdateringar, befolkningsdata till november 2025                     |
 
 ---
 
-## 🚀 Snabbstart
+## 🚀 Installation
 
-> **Enklaste sättet**: Använd den redan hostade servern — ingen installation behövs!
-
-**MCP remote URL**: `https://scb-mcp.onrender.com/mcp`
-
-Lägg till denna konfiguration i din MCP-värd:
-
-```json
-{
-  "mcpServers": {
-    "scb": {
-      "type": "http",
-      "url": "https://scb-mcp.onrender.com/mcp"
-    }
-  }
-}
-```
-
-✅ **Klart!** Du har nu tillgång till alla 1 200+ svenska statistiktabeller.
-
-<details>
-<summary><strong>🇬🇧 Quick start (English)</strong></summary>
-
-> **Easiest way**: Use the already hosted server — no installation needed!
-
-**MCP remote URL**: `https://scb-mcp.onrender.com/mcp`
-
-Add this configuration to your MCP host:
-
-```json
-{
-  "mcpServers": {
-    "scb": {
-      "type": "http",
-      "url": "https://scb-mcp.onrender.com/mcp"
-    }
-  }
-}
-```
-
-✅ **Done!** You now have access to all 1,200+ Swedish statistical tables.
-
-</details>
-
----
-
-## Installation & inställning
-
-### Alternativ 1: Remote URL (ingen installation)
-
-Använd den hostade servern direkt - fungerar med alla MCP-kompatibla klienter:
-
-**URL:** `https://scb-mcp.onrender.com/mcp`
-
-| Klient | Hur du ansluter |
-|--------|-----------------|
-| **GitHub Copilot** (VS Code) | Lägg till i `.vscode/mcp.json` (se nedan) |
-| **ChatGPT** (Dev Mode) | Lägg till MCP server URL: `https://scb-mcp.onrender.com/mcp` |
-| **Claude Web** | Lägg till MCP server: `https://scb-mcp.onrender.com/mcp` |
-| **Gemini** | Konfigurera HTTP MCP endpoint |
-| **Custom** | POST till `/mcp` med JSON-RPC 2.0 |
-
-#### GitHub Copilot (VS Code)
-
-Skapa `.vscode/mcp.json` i ditt projekt:
-
-```json
-{
-  "servers": {
-    "scb": {
-      "type": "http",
-      "url": "https://scb-mcp.onrender.com/mcp"
-    }
-  }
-}
-```
-
-Eller använd Command Palette: `MCP: Add Server` och välj HTTP-typ.
-
-Ingen autentisering krävs. CORS är aktiverat för alla domäner.
-
----
-
-### Alternativ 2: Lokal installation (Node.js)
-
-För Claude Code, terminal-klienter eller egen hosting:
+Servern körs lokalt via stdio. Klona, bygg och peka din MCP-klient mot `dist/index.js`.
 
 ```bash
-# Klona repository
 git clone https://github.com/isakskogstad/SCB-MCP.git
 cd SCB-MCP
-
-# Installera och bygg
 npm install
 npm run build
 ```
 
-#### Claude Code (CLI)
+### Claude Code (CLI)
 
 ```bash
-claude mcp add scb-mcp -- node /sökväg/till/SCB-MCP/dist/index.js
+claude mcp add scb -- node /absolut/sökväg/till/SCB-MCP/dist/index.js
 ```
 
-#### MCP-konfiguration (stdio)
+### Claude Desktop / Codex / Gemini / Cursor (stdio)
 
-Lägg till i `~/.config/claude/claude_desktop_config.json`:
+Lägg till i klientens MCP-konfiguration (t.ex. `~/Library/Application Support/Claude/claude_desktop_config.json` för Claude Desktop):
 
 ```json
 {
   "mcpServers": {
     "scb": {
       "command": "node",
-      "args": ["/sökväg/till/SCB-MCP/dist/index.js"],
-      "type": "stdio"
+      "args": ["/absolut/sökväg/till/SCB-MCP/dist/index.js"]
     }
   }
 }
 ```
 
-#### Kör egen HTTP-server
-
-```bash
-npm run start  # Startar på port 3000
-# eller
-PORT=8080 npm run start
-```
-
----
-
-### Alternativ 3: Docker
-
-```bash
-docker build -t scb-mcp .
-docker run -p 3000:3000 scb-mcp
-```
-
----
-
 <details>
-<summary><strong>🇬🇧 Installation & setup (English)</strong></summary>
+<summary><strong>🇬🇧 Installation (English)</strong></summary>
 
-### Option 1: Remote URL (no installation)
-
-Use the hosted server directly - works with all MCP-compatible clients:
-
-**URL:** `https://scb-mcp.onrender.com/mcp`
-
-| Client | How to connect |
-|--------|----------------|
-| **ChatGPT** (Dev Mode) | Add MCP server URL: `https://scb-mcp.onrender.com/mcp` |
-| **Claude Web** | Add MCP server: `https://scb-mcp.onrender.com/mcp` |
-| **Gemini** | Configure HTTP MCP endpoint |
-| **Custom** | POST to `/mcp` with JSON-RPC 2.0 |
-
-No authentication required. CORS enabled for all origins.
-
----
-
-### Option 2: Local installation (Node.js)
-
-For Claude Code, terminal clients or self-hosting:
+The server runs locally over stdio. Clone, build, and point your MCP client to `dist/index.js`.
 
 ```bash
 git clone https://github.com/isakskogstad/SCB-MCP.git
@@ -239,40 +111,20 @@ npm run build
 #### Claude Code (CLI)
 
 ```bash
-claude mcp add scb-mcp -- node /path/to/SCB-MCP/dist/index.js
+claude mcp add scb -- node /absolute/path/to/SCB-MCP/dist/index.js
 ```
 
-#### MCP configuration (stdio)
-
-Add to `~/.config/claude/claude_desktop_config.json`:
+#### Claude Desktop / Codex / Gemini / Cursor (stdio)
 
 ```json
 {
   "mcpServers": {
     "scb": {
       "command": "node",
-      "args": ["/path/to/SCB-MCP/dist/index.js"],
-      "type": "stdio"
+      "args": ["/absolute/path/to/SCB-MCP/dist/index.js"]
     }
   }
 }
-```
-
-#### Run your own HTTP server
-
-```bash
-npm run start  # Starts on port 3000
-# or
-PORT=8080 npm run start
-```
-
----
-
-### Option 3: Docker
-
-```bash
-docker build -t scb-mcp .
-docker run -p 3000:3000 scb-mcp
 ```
 
 </details>
@@ -374,22 +226,22 @@ data = scb.get_table_data(
 
 ## Best practices
 
-| Problem | Lösning |
-|---------|---------|
-| **Stor datamängd?** | Använd alltid `preview_data()` först för att testa |
-| **För mycket data?** | Använd `"TOP(5)"` istället för `"*"` för tidsperioder |
-| **Felaktiga koder?** | Anropa `get_table_variables()` först — koder varierar mellan tabeller |
-| **Osäker på enheter?** | Kontrollera variabeletikett för enheter (kt, ton, procent osv.) |
+| Problem                | Lösning                                                               |
+| ---------------------- | --------------------------------------------------------------------- |
+| **Stor datamängd?**    | Använd alltid `preview_data()` först för att testa                    |
+| **För mycket data?**   | Använd `"TOP(5)"` istället för `"*"` för tidsperioder                 |
+| **Felaktiga koder?**   | Anropa `get_table_variables()` först — koder varierar mellan tabeller |
+| **Osäker på enheter?** | Kontrollera variabeletikett för enheter (kt, ton, procent osv.)       |
 
 <details>
 <summary><strong>🇬🇧 Best practices (English)</strong></summary>
 
-| Issue | Solution |
-|-------|----------|
-| **Large dataset?** | Always use `preview_data()` first to test |
-| **Too much data?** | Use `"TOP(5)"` instead of `"*"` for time periods |
-| **Wrong codes?** | Call `get_table_variables()` first — codes vary between tables |
-| **Unsure about units?** | Check variable label for units (kt, tonnes, percent, etc.) |
+| Issue                   | Solution                                                       |
+| ----------------------- | -------------------------------------------------------------- |
+| **Large dataset?**      | Always use `preview_data()` first to test                      |
+| **Too much data?**      | Use `"TOP(5)"` instead of `"*"` for time periods               |
+| **Wrong codes?**        | Call `get_table_variables()` first — codes vary between tables |
+| **Unsure about units?** | Check variable label for units (kt, tonnes, percent, etc.)     |
 
 </details>
 
@@ -442,4 +294,4 @@ data = scb.get_table_data(
 
 ---
 
-**Av: Isak Skogstad** 
+**Av: Isak Skogstad**
