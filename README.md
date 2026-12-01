@@ -24,10 +24,8 @@ Assistenten söker själv upp rätt tabell, hämtar siffrorna från SCB och ange
 An MCP server for official Swedish statistics from Statistics Sweden (SCB), built on PxWebApi v2. No API key needed.
 
 ```bash
-npm install -g github:isakskogstad/SCB-MCP
-
-claude mcp add --scope user scb -- scb-mcp     # Claude Code
-codex mcp add scb -- scb-mcp                   # Codex
+claude mcp add --scope user scb -- npx -y github:isakskogstad/SCB-MCP     # Claude Code
+codex mcp add scb -- npx -y github:isakskogstad/SCB-MCP                   # Codex
 ```
 
 Then ask, for example: _"Use SCB to compare the mean age in Lerum and Stockholm over the last five years."_ Tools accept `language: "en"` for English titles and labels. To host your own HTTP endpoint, see [Kör en egen server](#kör-en-egen-server-http). Everything below is in Swedish.
@@ -61,21 +59,7 @@ node --version
 
 Visas `v20` eller högre är du redo. Annars installerar du Node.js från [nodejs.org](https://nodejs.org/).
 
-### Installera servern (en gång)
-
-```bash
-npm install -g github:isakskogstad/SCB-MCP
-```
-
-Det hämtar koden från GitHub, bygger den och ger dig kommandot `scb-mcp`. Det tar ungefär en halv minut. Kontrollera att det gick bra:
-
-```bash
-which scb-mcp
-```
-
-Du ska få en sökväg till svar. (På Windows: `where scb-mcp`.)
-
-> **Vill du inte installera något globalt?** Klona repot i stället – se [Installera från källkod](#installera-från-källkod).
+Du behöver inte ladda ner eller installera servern själv. Kommandona nedan använder `npx`, som följer med Node.js och hämtar servern från GitHub första gången den startas.
 
 ---
 
@@ -86,7 +70,7 @@ Du ska få en sökväg till svar. (På Windows: `where scb-mcp`.)
 Kör i en vanlig terminal (inte inne i Claude Code):
 
 ```bash
-claude mcp add --scope user scb -- scb-mcp
+claude mcp add --scope user scb -- npx -y github:isakskogstad/SCB-MCP
 ```
 
 Så här läser du kommandot:
@@ -96,7 +80,7 @@ Så här läser du kommandot:
 | `--scope user` | Servern blir tillgänglig i alla dina projekt. Utan flaggan gäller den bara i den mapp du står i. |
 | `scb`          | Namnet du själv ger servern.                                                                     |
 | `--`           | Skiljer Claude Codes egna flaggor från kommandot som startar servern.                            |
-| `scb-mcp`      | Kommandot som startar servern.                                                                   |
+| `npx -y github:…` | Hämtar servern från GitHub och startar den. `-y` svarar ja på npx:s fråga om att hämta paketet. |
 
 ### Steg 2 – Kontrollera anslutningen
 
@@ -124,13 +108,14 @@ Vill du att alla som arbetar i ett projekt ska få servern automatiskt? Lägg en
 {
   "mcpServers": {
     "scb": {
-      "command": "scb-mcp"
+      "command": "npx",
+      "args": ["-y", "github:isakskogstad/SCB-MCP"]
     }
   }
 }
 ```
 
-Varje person behöver ha kört installationen ovan och får godkänna servern första gången projektet öppnas. Samma sak får du med `claude mcp add --scope project scb -- scb-mcp`.
+Var och en får godkänna servern första gången projektet öppnas. Samma fil får du med `claude mcp add --scope project scb -- npx -y github:isakskogstad/SCB-MCP`.
 
 ### Hantera servern
 
@@ -148,7 +133,7 @@ Codex CLI, Codex IDE-tillägget och ChatGPT-skrivbordsappen delar samma MCP-inst
 ### Steg 1 – Lägg till servern
 
 ```bash
-codex mcp add scb -- scb-mcp
+codex mcp add scb -- npx -y github:isakskogstad/SCB-MCP
 ```
 
 ### Steg 2 – Kontrollera anslutningen
@@ -173,14 +158,17 @@ Kommandot i steg 1 skriver till `~/.codex/config.toml`. Du kan lika gärna lägg
 
 ```toml
 [mcp_servers.scb]
-command = "scb-mcp"
+command = "npx"
+args = ["-y", "github:isakskogstad/SCB-MCP"]
 ```
 
 Några inställningar som kan vara praktiska:
 
 ```toml
 [mcp_servers.scb]
-command = "scb-mcp"
+command = "npx"
+args = ["-y", "github:isakskogstad/SCB-MCP"]
+startup_timeout_sec = 30               # ger npx tid att hämta servern första gången
 tool_timeout_sec = 120                 # SCB kan ibland vara långsamt på stora uttag
 default_tools_approval_mode = "auto"   # alla verktyg är skrivskyddade
 
@@ -207,7 +195,8 @@ Servern följer MCP-standarden och fungerar i alla klienter som stöder den. De 
 {
   "mcpServers": {
     "scb": {
-      "command": "scb-mcp"
+      "command": "npx",
+      "args": ["-y", "github:isakskogstad/SCB-MCP"]
     }
   }
 }
@@ -219,17 +208,19 @@ Servern följer MCP-standarden och fungerar i alla klienter som stöder den. De 
 | Cursor         | `~/.cursor/mcp.json` eller `.cursor/mcp.json` i projektet                             |
 | VS Code        | `.vscode/mcp.json` – där heter den yttre nyckeln `servers` i stället för `mcpServers` |
 
-Hittar klienten inte `scb-mcp` (vanligt i skrivbordsappar som inte läser terminalens `PATH`) anger du hela sökvägen som `which scb-mcp` visar.
+Hittar klienten inte `npx` (vanligt i skrivbordsappar som inte läser terminalens `PATH`) anger du hela sökvägen som `which npx` visar.
 
 ### Installera från källkod
+
+Vill du ha koden på din egen dator – för att kunna läsa den, ändra i den eller låsa en viss version – klonar du repot:
 
 ```bash
 git clone https://github.com/isakskogstad/SCB-MCP.git
 cd SCB-MCP
-npm install        # bygger också projektet
+npm install
 ```
 
-Använd sedan `node /hela/sökvägen/till/SCB-MCP/dist/index.js` i stället för `scb-mcp`:
+Peka sedan klienten på filen `dist/index.js`. Byt ut sökvägen mot din egen (kommandot `pwd` visar var du står):
 
 ```bash
 claude mcp add --scope user scb -- node /hela/sökvägen/till/SCB-MCP/dist/index.js
@@ -238,9 +229,11 @@ codex mcp add scb -- node /hela/sökvägen/till/SCB-MCP/dist/index.js
 
 ### Uppdatera
 
+`npx` sparar servern lokalt efter första hämtningen. Så här får du den senaste versionen:
+
 ```bash
-npm install -g github:isakskogstad/SCB-MCP    # global installation
-git pull && npm install                       # installation från källkod
+rm -rf ~/.npm/_npx                  # töm npx-cachen; nästa start hämtar senaste versionen
+git pull && npm install             # om du installerat från källkod
 ```
 
 Starta om din klient efteråt.
@@ -313,7 +306,7 @@ Vill du att flera personer eller en webbaserad klient ska nå servern utan att i
 ### Lokalt
 
 ```bash
-scb-mcp-http
+npx -y -p github:isakskogstad/SCB-MCP scb-mcp-http
 # eller från källkod: npm run start
 ```
 
@@ -345,7 +338,7 @@ Utan skydd kan vem som helst som känner till adressen använda servern. Sätt m
 
 ```bash
 openssl rand -hex 32                       # skapa ett värde
-MCP_AUTH_TOKEN=ditt-värde scb-mcp-http     # starta med skydd
+MCP_AUTH_TOKEN=ditt-värde npm run start    # starta med skydd (från källkod)
 ```
 
 ### Anslut till din HTTP-server
@@ -387,19 +380,22 @@ Allt styrs med miljövariabler och alla är frivilliga. Se även [`.env.example`
 Så här sätter du en variabel för en lokal server:
 
 ```bash
-claude mcp add --scope user scb --env SCB_DEFAULT_LANGUAGE=en -- scb-mcp
-codex mcp add scb --env SCB_DEFAULT_LANGUAGE=en -- scb-mcp
+claude mcp add --scope user scb --env SCB_DEFAULT_LANGUAGE=en -- npx -y github:isakskogstad/SCB-MCP
+codex mcp add scb --env SCB_DEFAULT_LANGUAGE=en -- npx -y github:isakskogstad/SCB-MCP
 ```
 
 ---
 
 ## Felsökning
 
-**`scb-mcp: command not found`**
-Installationen i [Innan du börjar](#innan-du-börjar) har inte körts, eller så ligger npm:s globala mapp inte i din `PATH`. Kör `npm prefix -g` för att se var npm installerar; kommandot ligger i undermappen `bin`. Ange hela sökvägen i stället för `scb-mcp`, eller använd [installation från källkod](#installera-från-källkod).
+**`npx: command not found`**
+Node.js är inte installerat, eller så hittar inte terminalen det. Installera från [nodejs.org](https://nodejs.org/) och öppna ett nytt terminalfönster.
 
 **Servern syns men visar "failed" eller ansluter inte**
-Starta den för hand genom att skriva `scb-mcp` i terminalen. Raden `scb-mcp running on stdio` betyder att den fungerar (avsluta med Ctrl+C). Får du ett felmeddelande om syntax är din Node-version troligen äldre än 20.
+Starta den för hand: skriv `npx -y github:isakskogstad/SCB-MCP` i terminalen. Raden `scb-mcp running on stdio` betyder att den fungerar (avsluta med Ctrl+C). Får du ett felmeddelande om syntax är din Node-version troligen äldre än 20. Klagar npx på `git` saknas det programmet – npx använder git för att hämta från GitHub.
+
+**Codex: servern hinner inte starta (timeout)**
+Första starten kan ta några sekunder medan npx hämtar servern. Höj tidsgränsen med `startup_timeout_sec = 30` i `~/.codex/config.toml` (se [exemplet ovan](#alternativ-redigera-configtoml)), eller starta servern en gång för hand enligt punkten ovan så att den finns sparad.
 
 **Sökningen ger inga träffar**
 Sökorden måste vara på samma språk som `language`. Svenska ord ger flest träffar. Pröva färre och mer allmänna ord: "arbetslöshet" i stället för "arbetslöshetsstatistik per kommun".

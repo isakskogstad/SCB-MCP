@@ -24,7 +24,7 @@ En genomgripande omskrivning. Servern är snabbare att komma igång med, ger kor
 
 ### Nytt
 
-- **Enkel installation:** `npm install -g github:isakskogstad/SCB-MCP` ger kommandona `scb-mcp` (stdio) och `scb-mcp-http`.
+- **Ingen installation behövs:** `npx -y github:isakskogstad/SCB-MCP` hämtar och startar servern direkt från GitHub. Kommandona heter `scb-mcp` (stdio) och `scb-mcp-http`.
 - **Riktig Streamable HTTP-transport** byggd på den officiella MCP-SDK:n. Den tidigare HTTP-servern var en handskriven JSON-RPC-tolk som låg kvar på protokollversion 2024-11-05.
 - **Valfri åtkomstkontroll** för HTTP-servern med `MCP_AUTH_TOKEN` (bearer-token).
 - **Kodlistor:** nya verktyget `scb_get_codelist` och parametern `codelists` gör det möjligt att hämta t.ex. femårsklasser eller län i stället för kommuner.
@@ -49,7 +49,7 @@ En genomgripande omskrivning. Servern är snabbare att komma igång med, ger kor
 - **`scb_preview_data`** hämtar högst två värden per variabel och den senaste perioden.
 - **Beroenden:** uppdaterad MCP-SDK (1.32) och Zod 4. `express`, `cors`, `marked` och `node-fetch` är borttagna – servern använder Nodes inbyggda `http` och `fetch`. `npm audit` rapporterar 0 sårbarheter (tidigare 18).
 - **Node.js 20 eller senare krävs** (tidigare 18).
-- Byggd kod (`dist/`) ligger inte längre i git utan skapas vid installation.
+- Byggd kod (`dist/`) ligger kvar i git så att servern kan startas direkt från GitHub utan byggsteg. CI kontrollerar att den stämmer med källkoden.
 - API-specifikationen från PxTools har flyttats till `docs/pxapi/`.
 
 ### Borttaget
@@ -63,7 +63,7 @@ En genomgripande omskrivning. Servern är snabbare att komma igång med, ger kor
 
 ### Uppgradera från 2.x
 
-1. Installera om: `npm install -g github:isakskogstad/SCB-MCP`, eller `git pull && npm install` om du kör från källkod.
+1. Kör du från källkod: `git pull && npm install`. Annars kan du byta startkommandot mot `npx -y github:isakskogstad/SCB-MCP`.
 2. Kör du från källkod är startfilen för stdio fortfarande `dist/index.js`. HTTP-servern har bytt från `dist/http-server.js` till `dist/http.js`.
 3. Har du kod eller promptar som läser datasvaren: fälten `region_code`/`region_name`, `year_code` med flera har ersatts av variabelns egen kod, t.ex. `Region`/`Region_label` och `Tid`. Variabler med ett enda värde ligger under `fixed`.
 4. Byt `scb_search_regions` mot `scb_find_region_code` och `scb_check_usage` mot `scb_get_api_status`.
