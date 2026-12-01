@@ -15,7 +15,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"for (const f of ['dist/index.js','dist/http.js']) require('fs').chmodSync(f, 0o755)\"",
     "typecheck": "tsc --noEmit",
     "start": "node dist/http.js",
     "start:http": "node dist/http.js",
