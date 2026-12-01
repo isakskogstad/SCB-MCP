@@ -180,6 +180,7 @@ Servern är tillståndslös: varje HTTP-anrop hanteras för sig, så den kan sta
 | Miljö       | Gör så här                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------ |
 | Railway     | **New Project → Deploy from GitHub repo**. `railway.json` pekar ut Dockerfile och hälsokontroll. |
+| Render         | **New → Blueprint** och välj repot. `render.yaml` beskriver tjänsten (kostnadsfri nivå). |
 | Docker      | `docker build -t min-scb-mcp . && docker run -p 3000:3000 min-scb-mcp`                           |
 | Egen maskin | `npm ci && npm run build && npm run start`                                                       |
 

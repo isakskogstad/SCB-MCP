@@ -1,0 +1,11 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+# Deploys the HTTP server on Render's free plan using the Dockerfile.
+services:
+  - type: web
+    name: scb-mcp
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true

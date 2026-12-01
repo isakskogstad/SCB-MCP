@@ -34,7 +34,8 @@ En genomgripande omskrivning. Servern är snabbare att komma igång med, ger kor
 - **Enheter och fotnoter** följer med datasvaren, liksom symbolen för saknade värden (t.ex. `..`).
 - **Cache** för tabellbeskrivningar och kodlistor minskar antalet anrop till SCB.
 - **Inställningar via miljövariabler:** standardspråk, radtak, cachetid, tidsgräns och API-adress. Se `.env.example`.
-- **Driftsättning:** `Dockerfile` och `railway.json` för att köra en egen instans.
+- **Öppen server på nätet:** `https://scb-statistik-mcp.onrender.com/mcp` för ChatGPT, Claude och andra klienter som ansluter till fjärrservrar. Körs på Renders kostnadsfria nivå.
+- **Driftsättning:** `Dockerfile`, `railway.json` och `render.yaml` för att köra en egen instans.
 - **Tester:** 58 enhetstester som körs utan nätverk, bland annat mot en riktig MCP-klient i minnet och över HTTP, samt röktester mot SCB:s riktiga API (`npm run test:live`).
 - **CI** med GitHub Actions på Node 20, 22 och 24.
 - **Dokumentation:** ny README med steg-för-steg-guider för Claude Code och Codex, och `docs/BYGG-EGEN-SERVER.md` för den som vill bygga en egen variant.

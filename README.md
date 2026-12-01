@@ -23,6 +23,10 @@ Assistenten söker själv upp rätt tabell, hämtar siffrorna från SCB och ange
 
 An MCP server for official Swedish statistics from Statistics Sweden (SCB), built on PxWebApi v2. No API key needed.
 
+Hosted endpoint for ChatGPT, Claude and other remote clients (free tier, may take up to a minute to wake up): `https://scb-statistik-mcp.onrender.com/mcp`
+
+Or run it locally:
+
 ```bash
 claude mcp add --scope user scb -- npx -y github:isakskogstad/SCB-MCP     # Claude Code
 codex mcp add scb -- npx -y github:isakskogstad/SCB-MCP                   # Codex
@@ -36,6 +40,7 @@ Then ask, for example: _"Use SCB to compare the mean age in Lerum and Stockholm 
 
 ## Innehåll
 
+- [Snabbstart: färdig server på nätet](#snabbstart-färdig-server-på-nätet)
 - [Innan du börjar](#innan-du-börjar)
 - [Kom igång med Claude Code](#kom-igång-med-claude-code)
 - [Kom igång med Codex](#kom-igång-med-codex)
@@ -46,6 +51,56 @@ Then ask, for example: _"Use SCB to compare the mean age in Lerum and Stockholm 
 - [Inställningar](#inställningar)
 - [Felsökning](#felsökning)
 - [Bygg vidare](#bygg-vidare)
+
+---
+
+## Snabbstart: färdig server på nätet
+
+Det finns en öppen server som du kan ansluta till direkt, utan att installera något:
+
+```text
+https://scb-statistik-mcp.onrender.com/mcp
+```
+
+Den passar särskilt bra för ChatGPT och Claude i webbläsaren, mobilen och skrivbordsappen, som bara kan ansluta till servrar på nätet. Ingen inloggning behövs.
+
+### Claude (claude.ai, skrivbordsappen och mobilen)
+
+1. Öppna **Inställningar → Connectors**.
+2. Välj **Lägg till** och sedan **Custom** (anpassad connector).
+3. Ge den ett namn, till exempel `SCB`, och klistra in adressen ovan.
+4. Välj **No sign in** om du får frågan om inloggning, och spara.
+5. Starta en ny chatt och fråga till exempel: _"Använd SCB och visa hur folkmängden i Lerum har utvecklats sedan 2015."_
+
+Egna connectors finns i alla Claude-abonnemang; gratiskonton kan ha en. I Team- och Enterprise-organisationer är det en ägare som lägger till connectorn under **Organisationsinställningar → Connectors**, och sedan slår varje medlem på den själv.
+
+### ChatGPT
+
+1. Gå till [chatgpt.com/plugins](https://chatgpt.com/plugins).
+2. Klicka på plustecknet och välj **Add custom MCP server**.
+3. Ange ett namn (`SCB`) och en kort beskrivning.
+4. Klistra in adressen ovan under **Connection** – hela adressen, med `/mcp` på slutet.
+5. Välj ingen autentisering, läs igenom varningen och välj **I understand and want to continue**.
+6. Välj **Create as a plugin** och kontrollera att de nio verktygen visas.
+7. Starta en ny chatt, skriv `@` och välj SCB. Ställ sedan din fråga.
+
+Om alternativet saknas kan egna MCP-servrar vara avstängda för ditt konto eller din arbetsyta.
+
+### Claude Code och Codex
+
+```bash
+claude mcp add --transport http --scope user scb https://scb-statistik-mcp.onrender.com/mcp
+codex mcp add scb --url https://scb-statistik-mcp.onrender.com/mcp
+```
+
+Använder du Claude Code eller Codex dagligen är en [lokal server](#kom-igång-med-claude-code) ändå att föredra – den svarar direkt och delas inte med andra.
+
+### Bra att veta om den öppna servern
+
+- **Första anropet kan ta upp till en minut.** Servern körs på en kostnadsfri nivå och somnar efter en stunds inaktivitet. Får du ett tidsfel, försök igen.
+- **Den delas av alla.** SCB tillåter 30 anrop per 10 sekunder från servern, så det kan gå långsammare när många använder den samtidigt.
+- **Inga garantier.** Servern kan vara nere eller flyttas. Behöver du något du kan lita på kör du servern [lokalt](#innan-du-börjar) eller [driftsätter en egen](#kör-en-egen-server-http).
+- Servern läser bara öppen statistik från SCB och sparar inget om dig eller dina frågor.
 
 ---
 
@@ -330,7 +385,17 @@ docker run -p 3000:3000 scb-mcp
 3. Öppna tjänstens **Settings → Networking** och välj **Generate Domain**.
 4. Lägg gärna till variabeln `MCP_AUTH_TOKEN` (se nedan) under **Variables**.
 
-Din server finns sedan på `https://<din-domän>/mcp`. Samma Dockerfile fungerar på Fly.io, Render, Google Cloud Run och andra tjänster som kör containrar.
+Din server finns sedan på `https://<din-domän>/mcp`.
+
+### På Render (kostnadsfri nivå)
+
+1. Skapa en egen kopia av repot på GitHub (**Fork** eller **Use this template**).
+2. I [Render](https://render.com/): **New → Blueprint** och välj din kopia. Filen `render.yaml` i repot beskriver tjänsten, så du behöver bara bekräfta.
+3. När bygget är klart visas adressen, till exempel `https://scb-mcp-xxxx.onrender.com`. Lägg till `/mcp` när du ansluter.
+
+På den kostnadsfria nivån somnar tjänsten efter cirka 15 minuter utan trafik och behöver upp till en minut på sig att vakna. Det är så den öppna servern i [snabbstarten](#snabbstart-färdig-server-på-nätet) körs.
+
+Samma Dockerfile fungerar på Fly.io, Google Cloud Run och andra tjänster som kör containrar.
 
 ### Skydda servern med en token
 
