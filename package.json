@@ -1,44 +1,58 @@
 {
   "name": "scb-mcp",
-  "version": "2.5.3",
-  "description": "Model Context Protocol server for Statistics Sweden (SCB) PX API",
-  "main": "dist/index.js",
+  "version": "3.0.0",
+  "description": "MCP server for official Swedish statistics from Statistics Sweden (SCB) via PxWebApi v2 - run it locally or host your own",
   "type": "module",
+  "main": "dist/server.js",
+  "bin": {
+    "scb-mcp": "dist/index.js",
+    "scb-mcp-http": "dist/http.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/http-server.js",
-    "start:streamable": "node dist/http-server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/http.js",
+    "start:http": "node dist/http.js",
     "start:stdio": "node dist/index.js",
-    "dev": "tsc --watch",
-    "prepare": "npm run build",
-    "test": "vitest"
+    "dev": "tsx watch src/http.ts",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "test": "vitest run",
+    "test:live": "SCB_LIVE=1 vitest run tests/live.test.ts",
+    "prepare": "npm run build"
   },
   "keywords": [
     "mcp",
+    "model-context-protocol",
     "statistics",
     "sweden",
     "scb",
-    "px-api",
+    "pxweb",
+    "pxwebapi",
     "claude"
   ],
-  "author": "",
+  "author": "Isak Skogstad",
   "license": "MIT",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "cors": "^2.8.5",
-    "express": "^4.22.1",
-    "marked": "^17.0.1",
-    "node-fetch": "^3.3.2",
-    "zod": "^3.22.4"
-  },
-  "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^4.17.21",
-    "@types/node": "^20.10.0",
-    "typescript": "^5.3.0",
-    "vitest": "^4.0.14"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/isakskogstad/SCB-MCP.git"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

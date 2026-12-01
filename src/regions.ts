@@ -383,99 +383,69 @@ export const ALL_REGIONS: Region[] = [
   { code: '2584', name: 'Kiruna', type: 'municipality', countyCode: '25' },
 ];
 
-/**
- * Quick lookup maps for fast access
- */
-export const REGIONS_BY_CODE = new Map<string, Region>(
-  ALL_REGIONS.map(r => [r.code, r])
-);
+export const REGIONS_BY_CODE = new Map<string, Region>(ALL_REGIONS.map((r) => [r.code, r]));
 
-export const REGIONS_BY_NAME = new Map<string, Region>(
-  ALL_REGIONS.map(r => [r.name.toLowerCase(), r])
-);
+export const REGION_STATS = {
+  total: ALL_REGIONS.length,
+  counties: ALL_REGIONS.filter((r) => r.type === 'county').length,
+  municipalities: ALL_REGIONS.filter((r) => r.type === 'municipality').length,
+};
 
 /**
- * Get all counties
- */
-export const COUNTIES = ALL_REGIONS.filter(r => r.type === 'county');
-
-/**
- * Get all municipalities
- */
-export const MUNICIPALITIES = ALL_REGIONS.filter(r => r.type === 'municipality');
-
-/**
- * Get municipalities in a specific county
- */
-export function getMunicipalitiesInCounty(countyCode: string): Region[] {
-  return MUNICIPALITIES.filter(m => m.countyCode === countyCode);
-}
-
-/**
- * Normalize string for fuzzy matching
- * Handles Swedish characters: ä→a, ö→o, å→a, é→e
+ * Normalize a string for accent- and case-insensitive matching
+ * ("Göteborg" and "goteborg" both become "goteborg").
  */
 export function normalizeForSearch(str: string): string {
   return str
     .toLowerCase()
-    .replace(/ä/g, 'a')
-    .replace(/å/g, 'a')
-    .replace(/ö/g, 'o')
-    .replace(/é/g, 'e')
-    .replace(/ü/g, 'u')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]/g, '');
 }
 
+const ENGLISH_NAMES: Record<string, string> = {
+  sweden: '00',
+  sverige: '00',
+  helariket: '00',
+  gothenburg: '1480',
+  scania: '12',
+};
+
+/** "Göteborgs kommun" -> "goteborg", "Uppsala stad" -> "uppsala". */
+function stripSuffix(normalized: string): string {
+  return normalized.replace(/s?(kommun|stad|municipality)$/, '');
+}
+
 /**
- * Search regions with fuzzy matching
- * Supports searching without Swedish characters (e.g., "Goteborg" matches "Göteborg")
+ * Search regions by name or code. Results are ranked: exact matches first,
+ * then names starting with the query, then names containing it.
  */
 export function searchRegions(query: string): Region[] {
-  const normalizedQuery = normalizeForSearch(query);
+  const trimmed = query.trim();
+  if (!trimmed) return [];
 
-  // First try exact code match
-  const codeMatch = REGIONS_BY_CODE.get(query);
-  if (codeMatch) {
-    return [codeMatch];
+  const byCode = REGIONS_BY_CODE.get(trimmed);
+  if (byCode) return [byCode];
+
+  const normalized = normalizeForSearch(trimmed);
+  if (!normalized) return [];
+
+  const english = ENGLISH_NAMES[normalized];
+  if (english) return [REGIONS_BY_CODE.get(english)!];
+
+  const stripped = stripSuffix(normalized);
+  const scored: Array<{ region: Region; score: number }> = [];
+  for (const region of ALL_REGIONS) {
+    const name = normalizeForSearch(region.name);
+    const base = name.replace(/slan$/, '').replace(/lan$/, '');
+    let score = 0;
+    if (name === normalized || (stripped && name === stripped && region.type === 'municipality')) score = 4;
+    else if (region.type === 'county' && (base === normalized || base === normalized.replace(/s?(lan|county)$/, ''))) score = 3;
+    else if (name.startsWith(normalized)) score = 2;
+    else if (normalized.length >= 3 && name.includes(normalized)) score = 1;
+    else if (/^\d+$/.test(trimmed) && region.code.startsWith(trimmed)) score = 1;
+    if (score > 0) scored.push({ region, score });
   }
 
-  // Then try exact name match (case-insensitive)
-  const nameMatch = REGIONS_BY_NAME.get(query.toLowerCase());
-  if (nameMatch) {
-    return [nameMatch];
-  }
-
-  // Finally, fuzzy search
-  return ALL_REGIONS.filter(region => {
-    const normalizedName = normalizeForSearch(region.name);
-    return normalizedName.includes(normalizedQuery) ||
-           normalizedQuery.includes(normalizedName) ||
-           region.code.includes(query);
-  });
+  return scored.sort((a, b) => b.score - a.score || a.region.code.localeCompare(b.region.code)).map((s) => s.region);
 }
-
-/**
- * Find a single region by query (returns best match)
- */
-export function findRegion(query: string): Region | null {
-  const matches = searchRegions(query);
-  if (matches.length === 0) return null;
-
-  // Prefer exact matches
-  const normalizedQuery = normalizeForSearch(query);
-  const exactMatch = matches.find(r =>
-    normalizeForSearch(r.name) === normalizedQuery || r.code === query
-  );
-
-  return exactMatch || matches[0];
-}
-
-/**
- * Statistics about the region database
- */
-export const REGION_STATS = {
-  total: ALL_REGIONS.length,
-  countries: ALL_REGIONS.filter(r => r.type === 'country').length,
-  counties: COUNTIES.length,
-  municipalities: MUNICIPALITIES.length,
-};

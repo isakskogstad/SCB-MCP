@@ -1,6 +1,73 @@
 # Ändringslogg
 
-Alla viktiga ändringar i projektet dokumenteras i denna fil.
+Alla viktiga ändringar i projektet dokumenteras i denna fil. Projektet följer [semantisk versionering](https://semver.org/lang/sv/).
+
+## [3.0.0] - 2026-12-01
+
+En genomgripande omskrivning. Servern är snabbare att komma igång med, ger korrekta svar i fler fall och är enklare att bygga vidare på. Versionen innehåller ändringar som inte är bakåtkompatibla – se [Uppgradera från 2.x](#uppgradera-från-2x).
+
+### Rättade fel
+
+- **Värden kunde hamna på fel region.** När flera regioner hämtades samtidigt (t.ex. Stockholm `0180` och Lerum `1441`) kunde siffrorna byta plats, eftersom koden förlitade sig på JavaScripts nyckelordning i stället för API:ets index. Samma fel gjorde att `scb_get_table_variables` listade värden i fel ordning.
+- **Engelsk sökning fungerade inte.** `language: "en"` skickades aldrig vidare till SCB i `scb_search_tables`, så sökningen gjordes alltid på svenska och engelska sökord gav inga eller fel träffar.
+- **Delvisa urval avvisades i onödan.** Servern krävde att alla variabler angavs, trots att SCB:s API tillåter att frivilliga variabler utelämnas. Nu räcker t.ex. `{"Region": ["1441"]}`.
+- **Hämtning utan urval gav orimligt stora svar** (över 250 000 tecken för en vanlig tabell). Utelämnade variabler får nu rimliga standardvärden och svaren har ett radtak.
+- **Fel rapporterades som lyckade svar.** Verktygsfel sätter nu `isError` enligt MCP-specifikationen, så att klienten och modellen kan skilja fel från data.
+- **Hastighetsbegränsningen gav fel i stället för att vänta.** Servern köar nu anrop när SCB:s gräns (30 anrop per 10 sekunder) nås och försöker en gång till vid HTTP 429.
+- **`scb_find_region_code` hittade inte län med samma namn som en kommun.** "Stockholm" ger nu både kommunen (`0180`) och länet (`01`).
+- **Felmeddelandet vid för stora uttag angav fel gräns** (antal anrop i stället för antal celler). Storleken kontrolleras nu innan anropet skickas.
+- `scb_get_table_variables` visade bara de tio första värdena utan möjlighet att se resten. Nu finns `limit`, `offset` och `valueQuery`.
+- Värdet `latest` översattes till det hårdkodade året 2024. Använd `TOP(1)`.
+- Verktygsbeskrivningar hänvisade till `scb_browse_folders`, som inte finns.
+- Versionsnumret skilde sig mellan `package.json` (2.5.3), stdio-servern (2.5.1) och HTTP-servern (2.4.2). Det anges nu på ett ställe.
+- README angav "1 200+ tabeller"; SCB:s databas har över 4 000 aktiva tabeller.
+
+### Nytt
+
+- **Enkel installation:** `npm install -g github:isakskogstad/SCB-MCP` ger kommandona `scb-mcp` (stdio) och `scb-mcp-http`.
+- **Riktig Streamable HTTP-transport** byggd på den officiella MCP-SDK:n. Den tidigare HTTP-servern var en handskriven JSON-RPC-tolk som låg kvar på protokollversion 2024-11-05.
+- **Valfri åtkomstkontroll** för HTTP-servern med `MCP_AUTH_TOKEN` (bearer-token).
+- **Kodlistor:** nya verktyget `scb_get_codelist` och parametern `codelists` gör det möjligt att hämta t.ex. femårsklasser eller län i stället för kommuner.
+- **Smartare urval:** variabelnamn och klartext fungerar i stället för koder (`"kommun": ["Lerum"]`), jokertecken (`"14*"`) och uttrycken `TOP`, `BOTTOM`, `FROM`, `TO` och `RANGE` kontrolleras mot tabellen, och felmeddelanden föreslår närliggande värden.
+- **Serverinstruktioner** skickas till klienten vid anslutning, så att modellen känner till arbetsflödet utan att användaren behöver förklara det.
+- **`scb_get_table_info` visar mer:** period, ämnesområde, vilka variabler som är frivilliga, exempelvärden, kodlistor och fotnoter.
+- **Enheter och fotnoter** följer med datasvaren, liksom symbolen för saknade värden (t.ex. `..`).
+- **Cache** för tabellbeskrivningar och kodlistor minskar antalet anrop till SCB.
+- **Inställningar via miljövariabler:** standardspråk, radtak, cachetid, tidsgräns och API-adress. Se `.env.example`.
+- **Driftsättning:** `Dockerfile` och `railway.json` för att köra en egen instans.
+- **Tester:** 58 enhetstester som körs utan nätverk, bland annat mot en riktig MCP-klient i minnet och över HTTP, samt röktester mot SCB:s riktiga API (`npm run test:live`).
+- **CI** med GitHub Actions på Node 20, 22 och 24.
+- **Dokumentation:** ny README med steg-för-steg-guider för Claude Code och Codex, och `docs/BYGG-EGEN-SERVER.md` för den som vill bygga en egen variant.
+- `LICENSE` (MIT) – licensen angavs tidigare bara i `package.json`.
+
+### Ändrat
+
+- **Kodstrukturen** är uppdelad i små moduler (`src/scb/`, `src/tools/`) i stället för en fil på 2 000 rader. Varje verktyg ligger i en egen fil och registreras i `src/tools/index.ts`.
+- **Verktygen definieras med Zod-scheman** via SDK:ns `registerTool`, vilket ger automatisk kontroll av indata.
+- **Datasvaren är mer kompakta.** Varje rad innehåller variabelns kod (`Region`) och klartext (`Region_label`). Variabler med ett enda värde redovisas en gång under `fixed` i stället för på varje rad.
+- **`scb_search_tables`** visar ämnesområde och tidsenhet för varje träff och ger tips när sökningen saknar träffar.
+- **`scb_preview_data`** hämtar högst två värden per variabel och den senaste perioden.
+- **Beroenden:** uppdaterad MCP-SDK (1.32) och Zod 4. `express`, `cors`, `marked` och `node-fetch` är borttagna – servern använder Nodes inbyggda `http` och `fetch`. `npm audit` rapporterar 0 sårbarheter (tidigare 18).
+- **Node.js 20 eller senare krävs** (tidigare 18).
+- Byggd kod (`dist/`) ligger inte längre i git utan skapas vid installation.
+- API-specifikationen från PxTools har flyttats till `docs/pxapi/`.
+
+### Borttaget
+
+- `scb_search_regions` – gör samma sak som `scb_find_region_code`.
+- `scb_check_usage` – uppgifterna finns i `scb_get_api_status`.
+- Parametern `category` i `scb_search_tables`. Den filtrerade bara den aktuella resultatsidan på nyckelord och gav missvisande träffantal. Ämnesområdet visas nu i varje träff.
+- Arbetsflödet `scb-sync.yml`, skriptet `update-api-types.ts` och det tillhörande kontraktstestet. Testet kontrollerade i praktiken ingenting, eftersom de genererade typerna aldrig checkades in.
+- `MCP_COMPLIANCE.md`, som beskrev den gamla HTTP-servern.
+- De tidigare promptarna och resurserna, som delvis skilde sig mellan stdio- och HTTP-servern. De ersätts av två promptar (`find_statistics`, `compare_regions`) och två resurser (`scb://regions`, `scb://guide`) som är desamma oavsett transport.
+
+### Uppgradera från 2.x
+
+1. Installera om: `npm install -g github:isakskogstad/SCB-MCP`, eller `git pull && npm install` om du kör från källkod.
+2. Kör du från källkod är startfilen för stdio fortfarande `dist/index.js`. HTTP-servern har bytt från `dist/http-server.js` till `dist/http.js`.
+3. Har du kod eller promptar som läser datasvaren: fälten `region_code`/`region_name`, `year_code` med flera har ersatts av variabelns egen kod, t.ex. `Region`/`Region_label` och `Tid`. Variabler med ett enda värde ligger under `fixed`.
+4. Byt `scb_search_regions` mot `scb_find_region_code` och `scb_check_usage` mot `scb_get_api_status`.
+5. Ansluter du över HTTP ska klienten använda Streamable HTTP mot `/mcp`.
 
 ## [2.5.3] - 2025-11-28
 

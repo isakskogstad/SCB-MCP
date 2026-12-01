@@ -1,297 +1,446 @@
-<img width="640" height="320" alt="MCP SERVER" src="https://github.com/user-attachments/assets/8183270f-cc19-4513-a26b-c8c18e60f1d8" />
+<img width="640" height="320" alt="SCB MCP Server" src="https://github.com/user-attachments/assets/8183270f-cc19-4513-a26b-c8c18e60f1d8" />
 
-[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-Published-brightgreen)](https://registry.modelcontextprotocol.io/servers/io.github.isakskogstad/scb-mcp)
-[![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26-green)](https://modelcontextprotocol.io/)
+# SCB MCP Server
 
-# 📊 SCB MCP Server
+Ge din AI-assistent tillgång till Sveriges officiella statistik. SCB MCP kopplar Claude Code, Codex och andra MCP-klienter till [SCB:s statistikdatabas](https://www.statistikdatabasen.scb.se/) – över 4 000 tabeller om befolkning, arbetsmarknad, ekonomi, priser, boende, utbildning och miljö.
 
-SCB MCP är server som LLM:s och AI-chatbotar kan använda för att söka, hitta och hämta officiell data och statistik från Statistikbyrån (SCB). Det omfattar 1 200+ statistiktabeller med data om befolkning & demografi, ekonomi & finans, miljö, arbetsmarknad, utbildning och transport. Perfekt för att bygga interaktiva instrumentpaneler, forskningsverktyg och utbildningsapplikationer.
+När servern är ansluten kan du ställa frågor på vanlig svenska:
 
----
+> _Hur har medelåldern i Lerum utvecklats jämfört med Stockholm de senaste fem åren?_
+>
+> _Hur många invånare har Göteborg, uppdelat på tioårsklasser?_
+>
+> _Vilka tabeller finns om arbetslöshet per kommun?_
 
-## Översikt
+Assistenten söker själv upp rätt tabell, hämtar siffrorna från SCB och anger källa.
 
-<details>
-<summary><strong>🇬🇧 Overview </strong></summary>
-
-The SCB MCP server provides seamless integration with **Statistics Sweden's PxWebAPI 2.0**, enabling LLM:s to access:
-
-- **Population & Demographics**: Regional data, migrations, births, deaths (312+ regions)
-- **Economy & Finance**: GDP, taxes, business statistics, national accounts
-- **Environment**: Greenhouse gas emissions, water/waste management, sustainability metrics
-- **Labor Market**: Employment, unemployment, occupational data, skills matching
-- **Education**: Student statistics, course enrollments, skills development
-
-Data ranges from 1950s to present (monthly/quarterly updates). Real-time population statistics updated to November 2025.
-
-</details>
-SCB MCP-servern ger sömlös integrering med Statistikbyråns (SCB) PxWebAPI 2.0, vilket gör det möjligt för LLM:s att tillgå:
-
-- **Befolkning & demografi**: Regionaldata, migrationer, födslar, dödsfall (312+ regioner)
-- **Ekonomi & finans**: BNP, skatter, företagsstatistik, nationalräkenskaper
-- **Miljö**: Växthusgaser, vatten/avfallshantering, hållbarhetsvärdena
-- **Arbetsmarknad**: Sysselsättning, arbetslöshet, yrkesdata, kompetensmatchning
-- **Utbildning**: Studentstatistik, kursanmälningar, kompetensutveckling
-
----
+- **Ingen API-nyckel, inget konto.** SCB:s API är öppet och datan är fri att använda (CC0).
+- **Körs på din egen dator** – eller på en egen server om du vill dela den med andra.
+- **Bara läsning.** Servern kan inte ändra något, varken hos SCB eller hos dig.
 
 <details>
-<summary><strong>🇬🇧 Key features (English)</strong></summary>
+<summary>🇬🇧 English summary</summary>
 
-| Feature                  | Description                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| **Comprehensive Access** | 1,200+ tables, 312+ regions, 75+ years of historical data                                      |
-| **Smart Querying**       | Natural language search, region code resolution ("Lerum" → 1441), TOP() & wildcard support     |
-| **Fuzzy Matching**       | "Goteborg" matches "Göteborg", "Malmo" matches "Malmö"                                         |
-| **Developer-Friendly**   | Full documentation, clear errors with suggestions, selection validation, metadata in responses |
-| **Production-Ready**     | Rate limiting (30 req/10s), consistent behavior, proper data types, language support (SV/EN)   |
-| **Swedish by Default**   | All tools use Swedish (sv) as default for best search results                                  |
-| **Real-Time Data**       | Monthly/quarterly updates, population data to November 2025                                    |
+An MCP server for official Swedish statistics from Statistics Sweden (SCB), built on PxWebApi v2. No API key needed.
+
+```bash
+npm install -g github:isakskogstad/SCB-MCP
+
+claude mcp add --scope user scb -- scb-mcp     # Claude Code
+codex mcp add scb -- scb-mcp                   # Codex
+```
+
+Then ask, for example: _"Use SCB to compare the mean age in Lerum and Stockholm over the last five years."_ Tools accept `language: "en"` for English titles and labels. To host your own HTTP endpoint, see [Kör en egen server](#kör-en-egen-server-http). Everything below is in Swedish.
 
 </details>
 
-## Huvudfunktioner
+---
 
-| Funktion                 | Beskrivning                                                                                  |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| **Omfattande åtkomst**   | 1 200+ tabeller, 312+ regioner, 75+ års historiska data                                      |
-| **Smart sökning**        | Naturspråkig sökning, regionkodupplösning ("Lerum" → 1441), TOP() & wildcard-stöd            |
-| **Fuzzy matching**       | "Goteborg" matchar "Göteborg", "Malmo" matchar "Malmö"                                       |
-| **Utvecklarvänlig**      | Fullständig dokumentation, tydliga felmeddelanden, valideringsmöjligheter, metadata i svaren |
-| **Produktionsklar**      | Rate limiting (30 req/10s), konsekvent beteende, rätt datatyper, språkstöd (SV/EN)           |
-| **Svenska som standard** | Alla verktyg använder svenska (sv) som default för bästa sökresultat                         |
-| **Aktuell data**         | Månatliga/kvartalsvisa uppdateringar, befolkningsdata till november 2025                     |
+## Innehåll
+
+- [Innan du börjar](#innan-du-börjar)
+- [Kom igång med Claude Code](#kom-igång-med-claude-code)
+- [Kom igång med Codex](#kom-igång-med-codex)
+- [Andra klienter](#andra-klienter)
+- [Så använder du servern](#så-använder-du-servern)
+- [Verktyg](#verktyg)
+- [Kör en egen server (HTTP)](#kör-en-egen-server-http)
+- [Inställningar](#inställningar)
+- [Felsökning](#felsökning)
+- [Bygg vidare](#bygg-vidare)
 
 ---
 
-## 🚀 Installation
+## Innan du börjar
 
-Servern körs lokalt via stdio. Klona, bygg och peka din MCP-klient mot `dist/index.js`.
-
-```bash
-git clone https://github.com/isakskogstad/SCB-MCP.git
-cd SCB-MCP
-npm install
-npm run build
-```
-
-### Claude Code (CLI)
+Du behöver **Node.js 20 eller senare**. Kontrollera i terminalen:
 
 ```bash
-claude mcp add scb -- node /absolut/sökväg/till/SCB-MCP/dist/index.js
+node --version
 ```
 
-### Claude Desktop / Codex / Gemini / Cursor (stdio)
+Visas `v20` eller högre är du redo. Annars installerar du Node.js från [nodejs.org](https://nodejs.org/).
 
-Lägg till i klientens MCP-konfiguration (t.ex. `~/Library/Application Support/Claude/claude_desktop_config.json` för Claude Desktop):
+### Installera servern (en gång)
+
+```bash
+npm install -g github:isakskogstad/SCB-MCP
+```
+
+Det hämtar koden från GitHub, bygger den och ger dig kommandot `scb-mcp`. Det tar ungefär en halv minut. Kontrollera att det gick bra:
+
+```bash
+which scb-mcp
+```
+
+Du ska få en sökväg till svar. (På Windows: `where scb-mcp`.)
+
+> **Vill du inte installera något globalt?** Klona repot i stället – se [Installera från källkod](#installera-från-källkod).
+
+---
+
+## Kom igång med Claude Code
+
+### Steg 1 – Lägg till servern
+
+Kör i en vanlig terminal (inte inne i Claude Code):
+
+```bash
+claude mcp add --scope user scb -- scb-mcp
+```
+
+Så här läser du kommandot:
+
+| Del            | Betydelse                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `--scope user` | Servern blir tillgänglig i alla dina projekt. Utan flaggan gäller den bara i den mapp du står i. |
+| `scb`          | Namnet du själv ger servern.                                                                     |
+| `--`           | Skiljer Claude Codes egna flaggor från kommandot som startar servern.                            |
+| `scb-mcp`      | Kommandot som startar servern.                                                                   |
+
+### Steg 2 – Kontrollera anslutningen
+
+```bash
+claude mcp get scb
+```
+
+Du ska se `Status: ✓ Connected`. Inne i Claude Code kan du också skriva `/mcp` för att se servern och dess nio verktyg.
+
+### Steg 3 – Ställ en fråga
+
+Starta Claude Code med `claude` och skriv till exempel:
+
+```text
+Använd SCB för att ta reda på hur många som bor i Lerum och hur det har förändrats sedan 2015.
+```
+
+Första gången ett verktyg används frågar Claude Code om lov. Alla verktyg är skrivskyddade, så du kan lugnt välja att alltid tillåta dem.
+
+### Dela servern med ditt team
+
+Vill du att alla som arbetar i ett projekt ska få servern automatiskt? Lägg en fil som heter `.mcp.json` i projektets rot och checka in den:
 
 ```json
 {
   "mcpServers": {
     "scb": {
-      "command": "node",
-      "args": ["/absolut/sökväg/till/SCB-MCP/dist/index.js"]
+      "command": "scb-mcp"
     }
   }
 }
 ```
 
-<details>
-<summary><strong>🇬🇧 Installation (English)</strong></summary>
+Varje person behöver ha kört installationen ovan och får godkänna servern första gången projektet öppnas. Samma sak får du med `claude mcp add --scope project scb -- scb-mcp`.
 
-The server runs locally over stdio. Clone, build, and point your MCP client to `dist/index.js`.
-
-```bash
-git clone https://github.com/isakskogstad/SCB-MCP.git
-cd SCB-MCP
-npm install
-npm run build
-```
-
-#### Claude Code (CLI)
+### Hantera servern
 
 ```bash
-claude mcp add scb -- node /absolute/path/to/SCB-MCP/dist/index.js
+claude mcp list          # visa alla servrar
+claude mcp remove scb    # ta bort
 ```
 
-#### Claude Desktop / Codex / Gemini / Cursor (stdio)
+---
+
+## Kom igång med Codex
+
+Codex CLI, Codex IDE-tillägget och ChatGPT-skrivbordsappen delar samma MCP-inställningar. Du gör alltså stegen en gång och servern fungerar på alla tre ställena.
+
+### Steg 1 – Lägg till servern
+
+```bash
+codex mcp add scb -- scb-mcp
+```
+
+### Steg 2 – Kontrollera anslutningen
+
+```bash
+codex mcp list
+```
+
+`scb` ska finnas i listan. Inne i Codex kan du skriva `/mcp` för att se aktiva servrar och deras verktyg.
+
+### Steg 3 – Ställ en fråga
+
+Starta `codex` och skriv till exempel:
+
+```text
+Använd SCB-verktygen och jämför medelåldern i Lerum och Stockholm de senaste fem åren.
+```
+
+### Alternativ: redigera config.toml
+
+Kommandot i steg 1 skriver till `~/.codex/config.toml`. Du kan lika gärna lägga in det själv:
+
+```toml
+[mcp_servers.scb]
+command = "scb-mcp"
+```
+
+Några inställningar som kan vara praktiska:
+
+```toml
+[mcp_servers.scb]
+command = "scb-mcp"
+tool_timeout_sec = 120                 # SCB kan ibland vara långsamt på stora uttag
+default_tools_approval_mode = "auto"   # alla verktyg är skrivskyddade
+
+[mcp_servers.scb.env]
+SCB_DEFAULT_LANGUAGE = "en"            # engelska rubriker och etiketter som standard
+```
+
+Vill du bara ha servern i ett visst projekt lägger du samma block i `.codex/config.toml` i projektmappen (kräver att projektet är betrott i Codex).
+
+### Hantera servern
+
+```bash
+codex mcp get scb       # visa inställningarna
+codex mcp remove scb    # ta bort
+```
+
+---
+
+## Andra klienter
+
+Servern följer MCP-standarden och fungerar i alla klienter som stöder den. De flesta använder samma JSON-format:
 
 ```json
 {
   "mcpServers": {
     "scb": {
-      "command": "node",
-      "args": ["/absolute/path/to/SCB-MCP/dist/index.js"]
+      "command": "scb-mcp"
     }
   }
 }
 ```
 
-</details>
+| Klient         | Var konfigurationen ligger                                                            |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Claude Desktop | Inställningar → Utvecklare → Redigera konfiguration (`claude_desktop_config.json`)    |
+| Cursor         | `~/.cursor/mcp.json` eller `.cursor/mcp.json` i projektet                             |
+| VS Code        | `.vscode/mcp.json` – där heter den yttre nyckeln `servers` i stället för `mcpServers` |
+
+Hittar klienten inte `scb-mcp` (vanligt i skrivbordsappar som inte läser terminalens `PATH`) anger du hela sökvägen som `which scb-mcp` visar.
+
+### Installera från källkod
+
+```bash
+git clone https://github.com/isakskogstad/SCB-MCP.git
+cd SCB-MCP
+npm install        # bygger också projektet
+```
+
+Använd sedan `node /hela/sökvägen/till/SCB-MCP/dist/index.js` i stället för `scb-mcp`:
+
+```bash
+claude mcp add --scope user scb -- node /hela/sökvägen/till/SCB-MCP/dist/index.js
+codex mcp add scb -- node /hela/sökvägen/till/SCB-MCP/dist/index.js
+```
+
+### Uppdatera
+
+```bash
+npm install -g github:isakskogstad/SCB-MCP    # global installation
+git pull && npm install                       # installation från källkod
+```
+
+Starta om din klient efteråt.
 
 ---
 
-## Användarguide
+## Så använder du servern
 
-### 1. Sök efter statistiktabeller
+Du behöver inte kunna något om SCB:s API – beskriv bara vad du vill veta. Några tips ger bättre svar:
 
-```python
-# Hitta befolkningsrelaterade tabeller
-results = scb.search_tables(query="befolkning statistik", limit=10)
+- **Säg att SCB ska användas** om assistenten inte gör det självmant: _"Använd SCB …"_.
+- **Var konkret** med plats och tid: _"Göteborgs kommun, 2015–2024"_ är bättre än _"Göteborg förr och nu"_.
+- **Be om källan.** Servern uppmanar assistenten att ange tabell-id (t.ex. `TAB637`) så att du kan kontrollera siffrorna i [Statistikdatabasen](https://www.statistikdatabasen.scb.se/).
 
-# Filtrera efter kategori
-results = scb.search_tables(query="miljö", category="environment", limit=5)
+Bakom kulisserna arbetar assistenten i fyra steg:
+
+1. **Söker tabell** – `scb_search_tables` med t.ex. "medelålder".
+2. **Läser tabellens struktur** – `scb_get_table_info` visar vilka variabler som finns (region, kön, år …).
+3. **Slår upp koder** – `scb_find_region_code` översätter "Lerum" till kommunkoden `1441`.
+4. **Hämtar data** – `scb_get_table_data` med ett urval.
+
+### Urval
+
+Ett urval anger vilka värden som ska hämtas för varje variabel:
+
+```json
+{
+  "Region": ["0180", "1441"],
+  "Tid": ["TOP(5)"]
+}
 ```
 
-<details>
-<summary><strong>🇬🇧 Usage guide (English)</strong></summary>
+| Skrivsätt              | Betydelse                                                            |
+| ---------------------- | -------------------------------------------------------------------- |
+| `["0180", "1441"]`     | Just de här värdena (Stockholm och Lerum)                            |
+| `["*"]`                | Alla värden                                                          |
+| `["14*"]`              | Alla koder som börjar på 14 (Västra Götalands län och dess kommuner) |
+| `["TOP(5)"]`           | De fem senaste perioderna                                            |
+| `["FROM(2020)"]`       | Från 2020 och framåt                                                 |
+| `["RANGE(2015,2020)"]` | 2015 till och med 2020                                               |
 
-### 1. Search for statistical tables
+Variabler som utelämnas får ett rimligt standardvärde: frivilliga variabler summeras (ingen `Region` = hela riket) och tiden blir den senaste perioden. Namn fungerar också i stället för koder – `"kommun": ["Lerum"]` tolkas som `"Region": ["1441"]`.
 
-```python
-results = scb.search_tables(query="population", limit=10)
-results = scb.search_tables(query="environment", category="environment", limit=5)
-```
-
-</details>
+**Regionkoder:** `00` är hela riket, två siffror är ett län (`14` = Västra Götalands län) och fyra siffror en kommun (`1480` = Göteborg).
 
 ---
 
-### 2. Hitta regionkoder
+## Verktyg
 
-```python
-# Lerum kommun
-region = scb.find_region_code(query="Lerum")
-# Returnerar: code="1441", name="Lerum"
+| Verktyg                   | Vad det gör                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `scb_search_tables`       | Söker efter tabeller. Svenska sökord med `language: "sv"` (standard), engelska med `"en"`. |
+| `scb_get_table_info`      | Beskriver en tabell: period, variabler, vilka som är frivilliga, kodlistor och fotnoter.   |
+| `scb_get_table_variables` | Listar eller söker bland en variabels värden (kod och klartext).                           |
+| `scb_find_region_code`    | Hittar kommun- och länskoder. Tål felstavningar utan å, ä, ö ("Goteborg").                 |
+| `scb_get_codelist`        | Visar en kodlista, t.ex. femårsklasser för ålder eller län i stället för kommuner.         |
+| `scb_test_selection`      | Kontrollerar ett urval utan att hämta data och visar hur många celler det ger.             |
+| `scb_preview_data`        | Hämtar ett litet smakprov ur en tabell.                                                    |
+| `scb_get_table_data`      | Hämtar statistik enligt ett urval.                                                         |
+| `scb_get_api_status`      | Visar SCB:s API-gränser, licens och hur källan ska anges.                                  |
 
-# Större regioner
-region = scb.find_region_code(query="Stockholm")
-# Returnerar: code="01" (län), code="0180" (kommun)
-
-# Fuzzy matching - fungerar utan svenska tecken
-region = scb.find_region_code(query="Goteborg")
-# Returnerar: code="1480", name="Göteborg"
-```
-
-<details>
-<summary><strong>🇬🇧 Resolve region codes (English)</strong></summary>
-
-```python
-region = scb.find_region_code(query="Lerum")
-region = scb.find_region_code(query="Stockholm")
-
-# Fuzzy matching - works without Swedish characters
-region = scb.find_region_code(query="Goteborg")
-# Returns: code="1480", name="Göteborg"
-```
-
-</details>
+Servern har också två färdiga promptar (`find_statistics`, `compare_regions`) och två resurser (`scb://regions`, `scb://guide`). I Claude Code når du promptarna genom att skriva `/mcp__scb__` följt av promptens namn.
 
 ---
 
-### 3. Hämta data
+## Kör en egen server (HTTP)
 
-```python
-# Medelålder i Lerum 2024
-data = scb.get_table_data(
-    tableId="TAB637",
-    selection={
-        "Region": ["1441"],
-        "Kon": ["1+2"],
-        "Tid": ["2024"],
-        "ContentsCode": ["BE0101G9"]
-    }
-)
-# Resultat: Medelålder i Lerum 2024: 40.1 år
+Vill du att flera personer eller en webbaserad klient ska nå servern utan att installera något? Kör den som en webbtjänst. Den talar då MCP över Streamable HTTP på adressen `/mcp`.
+
+### Lokalt
+
+```bash
+scb-mcp-http
+# eller från källkod: npm run start
 ```
 
-<details>
-<summary><strong>🇬🇧 Fetch data (English)</strong></summary>
+Servern lyssnar på `http://localhost:3000/mcp`. Testa att den lever:
 
-```python
-data = scb.get_table_data(
-    tableId="TAB637",
-    selection={
-        "Region": ["1441"],
-        "Kon": ["1+2"],
-        "Tid": ["2024"],
-        "ContentsCode": ["BE0101G9"]
-    }
-)
+```bash
+curl http://localhost:3000/health
 ```
 
-</details>
+### Med Docker
+
+```bash
+docker build -t scb-mcp .
+docker run -p 3000:3000 scb-mcp
+```
+
+### På Railway
+
+1. Skapa en egen kopia av repot på GitHub (**Fork** eller **Use this template**).
+2. I [Railway](https://railway.com/): **New Project → Deploy from GitHub repo** och välj din kopia. `railway.json` och `Dockerfile` i repot sköter resten.
+3. Öppna tjänstens **Settings → Networking** och välj **Generate Domain**.
+4. Lägg gärna till variabeln `MCP_AUTH_TOKEN` (se nedan) under **Variables**.
+
+Din server finns sedan på `https://<din-domän>/mcp`. Samma Dockerfile fungerar på Fly.io, Render, Google Cloud Run och andra tjänster som kör containrar.
+
+### Skydda servern med en token
+
+Utan skydd kan vem som helst som känner till adressen använda servern. Sätt miljövariabeln `MCP_AUTH_TOKEN` till ett långt slumpat värde, så krävs den som bearer-token:
+
+```bash
+openssl rand -hex 32                       # skapa ett värde
+MCP_AUTH_TOKEN=ditt-värde scb-mcp-http     # starta med skydd
+```
+
+### Anslut till din HTTP-server
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http --scope user scb https://din-domän/mcp \
+  --header "Authorization: Bearer ditt-värde"
+```
+
+**Codex**
+
+```bash
+export SCB_MCP_TOKEN="ditt-värde"
+codex mcp add scb --url https://din-domän/mcp --bearer-token-env-var SCB_MCP_TOKEN
+```
+
+Utan token utelämnar du `--header` respektive `--bearer-token-env-var`. Tänk på att variabeln `SCB_MCP_TOKEN` måste vara satt varje gång Codex startar – lägg raden i t.ex. `~/.zshrc`.
 
 ---
 
-## Best practices
+## Inställningar
 
-| Problem                | Lösning                                                               |
-| ---------------------- | --------------------------------------------------------------------- |
-| **Stor datamängd?**    | Använd alltid `preview_data()` först för att testa                    |
-| **För mycket data?**   | Använd `"TOP(5)"` istället för `"*"` för tidsperioder                 |
-| **Felaktiga koder?**   | Anropa `get_table_variables()` först — koder varierar mellan tabeller |
-| **Osäker på enheter?** | Kontrollera variabeletikett för enheter (kt, ton, procent osv.)       |
+Allt styrs med miljövariabler och alla är frivilliga. Se även [`.env.example`](.env.example).
 
-<details>
-<summary><strong>🇬🇧 Best practices (English)</strong></summary>
+| Variabel                      | Standard                                   | Beskrivning                                                            |
+| ----------------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| `SCB_DEFAULT_LANGUAGE`        | `sv`                                       | Språk när ett anrop inte anger något: `sv` eller `en`.                 |
+| `SCB_MAX_ROWS`                | `500`                                      | Högsta antal rader per svar. Större svar kortas och märks `truncated`. |
+| `SCB_CACHE_TTL_SECONDS`       | `3600`                                     | Hur länge tabellbeskrivningar sparas i minnet. `0` stänger av.         |
+| `SCB_REQUEST_TIMEOUT_SECONDS` | `30`                                       | Längsta väntetid på svar från SCB.                                     |
+| `SCB_API_BASE_URL`            | `https://statistikdatabasen.scb.se/api/v2` | Adress till API:et. Kan pekas mot en annan PxWebApi v2-installation.   |
+| `PORT`                        | `3000`                                     | Port för HTTP-servern.                                                 |
+| `HOST`                        | `0.0.0.0`                                  | Nätverksgränssnitt för HTTP-servern.                                   |
+| `MCP_AUTH_TOKEN`              | –                                          | Om satt krävs `Authorization: Bearer <värde>` för `/mcp`.              |
+| `CORS_ORIGIN`                 | `*`                                        | Tillåten ursprungsdomän för webbläsarklienter.                         |
 
-| Issue                   | Solution                                                       |
-| ----------------------- | -------------------------------------------------------------- |
-| **Large dataset?**      | Always use `preview_data()` first to test                      |
-| **Too much data?**      | Use `"TOP(5)"` instead of `"*"` for time periods               |
-| **Wrong codes?**        | Call `get_table_variables()` first — codes vary between tables |
-| **Unsure about units?** | Check variable label for units (kt, tonnes, percent, etc.)     |
+Så här sätter du en variabel för en lokal server:
 
-</details>
-
----
-
-## Praktiska exempel
-
-### Ex: Befolkningstrend Lerum vs Stockholm
-
-```python
-# Jämför två regioner över tid
-data = scb.get_table_data(
-    tableId="TAB637",
-    selection={
-        "Region": ["1441", "0180"],  # Lerum och Stockholm
-        "Kon": ["1+2"],
-        "Tid": ["TOP(5)"],
-        "ContentsCode": ["BE0101G9"]
-    }
-)
-# Stockholm: 41.0 år (2024), Lerum: 40.1 år (2024)
-# Trend: Stockholm åldras snabbare
+```bash
+claude mcp add --scope user scb --env SCB_DEFAULT_LANGUAGE=en -- scb-mcp
+codex mcp add scb --env SCB_DEFAULT_LANGUAGE=en -- scb-mcp
 ```
 
-<details>
-<summary><strong>🇬🇧 Example 1: Population trends (English)</strong></summary>
+---
 
-```python
-data = scb.get_table_data(
-    tableId="TAB637",
-    selection={
-        "Region": ["1441", "0180"],  # Lerum and Stockholm
-        "Kon": ["1+2"],
-        "Tid": ["TOP(5)"],
-        "ContentsCode": ["BE0101G9"]
-    }
-)
-# Stockholm: 41.0 years (2024), Lerum: 40.1 years (2024)
+## Felsökning
+
+**`scb-mcp: command not found`**
+Installationen i [Innan du börjar](#innan-du-börjar) har inte körts, eller så ligger npm:s globala mapp inte i din `PATH`. Kör `npm prefix -g` för att se var npm installerar; kommandot ligger i undermappen `bin`. Ange hela sökvägen i stället för `scb-mcp`, eller använd [installation från källkod](#installera-från-källkod).
+
+**Servern syns men visar "failed" eller ansluter inte**
+Starta den för hand genom att skriva `scb-mcp` i terminalen. Raden `scb-mcp running on stdio` betyder att den fungerar (avsluta med Ctrl+C). Får du ett felmeddelande om syntax är din Node-version troligen äldre än 20.
+
+**Sökningen ger inga träffar**
+Sökorden måste vara på samma språk som `language`. Svenska ord ger flest träffar. Pröva färre och mer allmänna ord: "arbetslöshet" i stället för "arbetslöshetsstatistik per kommun".
+
+**"too_many_cells"**
+SCB tillåter högst 150 000 dataceller per anrop. Be assistenten begränsa urvalet – färre år, färre regioner eller utan uppdelning på ålder och kön.
+
+**Svaret är avkortat (`truncated`)**
+Servern returnerar högst 500 rader per anrop för att inte fylla assistentens minne. Be om ett snävare urval eller höj `SCB_MAX_ROWS`.
+
+**Det går långsamt**
+SCB:s API svarar ibland på några sekunder, särskilt på stora uttag. API:et tillåter 30 anrop per 10 sekunder; servern väntar automatiskt om gränsen nås.
+
+**Jag vill se exakt vad servern gör**
+Från källkod: `npm run inspect` öppnar [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) där du kan anropa verktygen för hand.
+
+---
+
+## Bygg vidare
+
+Repot är tänkt att kunna användas som grund för din egen server – lägg till egna verktyg, ta bort dem du inte behöver eller peka koden mot en annan statistikmyndighets PxWeb-API.
+
+```bash
+git clone https://github.com/isakskogstad/SCB-MCP.git
+cd SCB-MCP
+npm install
+npm test             # enhetstester, kräver inget nätverk
+npm run test:live    # röktest mot SCB:s riktiga API
+npm run dev          # HTTP-server som startar om när du sparar
 ```
 
-</details>
+**[docs/BYGG-EGEN-SERVER.md](docs/BYGG-EGEN-SERVER.md)** går igenom hur koden hänger ihop, hur du lägger till ett verktyg steg för steg och hur du driftsätter din variant.
+
+Alla ändringar mellan versionerna finns i [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Resurser
+## Om datan
 
-- **SCB-databas**: https://www.scb.se/
-- **API-dokumentation**: https://www.scb.se/en/services/open-data-api/pxwebapi/
-- **Dataexplorer**: https://pxweb.scb.se/pxweb/en/
+Statistiken kommer från [SCB:s öppna API](https://www.scb.se/vara-tjanster/oppna-data/pxwebapi/) (PxWebApi 2) och är fri att använda under [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.sv). Ange gärna _Källa: SCB_ när du publicerar siffror. Projektet är fristående och har ingen koppling till SCB.
 
----
+## Licens
 
-**Av: Isak Skogstad**
+[MIT](LICENSE) © Isak Skogstad
