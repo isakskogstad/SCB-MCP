@@ -1,8 +1,9 @@
 # Dependencies
 node_modules/
 
-# Build output
-dist/
+# Build output is committed on purpose so that the server can be installed
+# straight from GitHub (npm install -g / npx) without a build step.
+# CI verifies that dist/ matches src/.
 
 # OS files
 .DS_Store
@@ -29,5 +30,3 @@ coverage/
 # Temporary files
 *.tmp
 *.temp
-# Auto-generated API types
-src/types/generated/

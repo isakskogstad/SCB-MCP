@@ -23,3 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
+      - name: Check that dist/ is up to date
+        if: matrix.node-version == 22
+        run: git diff --exit-code -- dist || (echo "dist/ is out of date - run 'npm run build' and commit the result" && exit 1)

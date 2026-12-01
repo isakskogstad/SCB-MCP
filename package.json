@@ -23,8 +23,7 @@
     "dev": "tsx watch src/http.ts",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
     "test": "vitest run",
-    "test:live": "SCB_LIVE=1 vitest run tests/live.test.ts",
-    "prepare": "npm run build"
+    "test:live": "SCB_LIVE=1 vitest run tests/live.test.ts"
   },
   "keywords": [
     "mcp",
